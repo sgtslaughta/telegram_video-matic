@@ -3,7 +3,7 @@ import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.pool import StaticPool
-from app.db.models import Base, Account, AccountStatus
+from app.db.models import Base, AccountStatus
 from app.db.repositories import accounts
 from app.db.repositories.accounts import AccountRepository
 from app.crypto import encrypt, decrypt

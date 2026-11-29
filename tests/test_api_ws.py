@@ -2,9 +2,8 @@
 import pytest
 import json
 from unittest.mock import AsyncMock, MagicMock
-from fastapi import FastAPI, WebSocketDisconnect
-from fastapi.testclient import TestClient
-from app.api.schemas import DownloadJobRead, TelegramStatusRead, WSSnapshot
+from fastapi import WebSocketDisconnect
+from app.api.schemas import TelegramStatusRead, WSSnapshot
 from app.api.ws import WSHub
 
 

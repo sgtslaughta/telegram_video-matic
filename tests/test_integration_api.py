@@ -5,12 +5,11 @@ Uses in-memory SQLite, mocked TelegramService, high poll_interval.
 """
 import os
 import pytest
-import json
 import asyncio
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 from fastapi.testclient import TestClient
 from app.main import create_app
-from app.db.models import Channel, Subscription, MediaItem, AccountStatus
+from app.db.models import Channel, Subscription, MediaItem
 from datetime import datetime
 
 

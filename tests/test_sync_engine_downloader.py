@@ -7,13 +7,13 @@ import shutil
 import re
 from datetime import datetime, timezone
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, patch
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.db.models import (
-    Base, Channel, Topic, Subscription, MediaItem, DownloadJob, MediaStatus,
-    JobStatus, SubMode, FilterMode, EventLevel
+    Base, Channel, Subscription, MediaItem, MediaStatus,
+    JobStatus, SubMode, EventLevel
 )
 from app.db.repositories import media, downloads, subscriptions, events
 from app.sync.engine import SyncEngine
@@ -135,7 +135,6 @@ async def test_downloader_claims_and_downloads(test_setup, mock_tg_service, mock
     """Downloader claims pending media, downloads, renders path, moves file, updates status."""
     setup = test_setup
     session_factory = setup["session_factory"]
-    subscription = setup["subscription"]
     media_item = setup["media_item"]
     temp_storage = setup["temp_storage"]
 
@@ -153,7 +152,7 @@ async def test_downloader_claims_and_downloads(test_setup, mock_tg_service, mock
     mock_tg_service.get_message = AsyncMock(return_value=None)
 
     # Setup engine and run downloader once
-    engine = SyncEngine(
+    SyncEngine(
         session_factory=session_factory,
         tg_service=mock_tg_service,
         plugin_host=mock_plugin_host,
@@ -238,7 +237,6 @@ async def test_downloader_retry_exponential_backoff(test_setup, mock_tg_service,
     """On failure, job.attempt increments, sleeps min(2^attempt*5, 3600), retries."""
     setup = test_setup
     session_factory = setup["session_factory"]
-    media_item = setup["media_item"]
 
     # Mock download to fail on first attempt
     call_count = 0
@@ -253,7 +251,7 @@ async def test_downloader_retry_exponential_backoff(test_setup, mock_tg_service,
     async with session_factory() as session:
         claimed = await media.claim_pending(session, limit=5)
         item = claimed[0]
-        sub = await subscriptions.get(session, item.subscription_id)
+        await subscriptions.get(session, item.subscription_id)
         job = await downloads.start(session, item.id)
 
         # Attempt 1
@@ -328,7 +326,6 @@ async def test_downloader_broadcasts_progress(test_setup, mock_tg_service, mock_
     """On progress callback, broadcast is called with progress data."""
     setup = test_setup
     session_factory = setup["session_factory"]
-    media_item = setup["media_item"]
 
     progress_calls = []
 
@@ -347,7 +344,7 @@ async def test_downloader_broadcasts_progress(test_setup, mock_tg_service, mock_
 
     mock_tg_service.download = AsyncMock(side_effect=mock_download_with_progress)
 
-    engine = SyncEngine(
+    SyncEngine(
         session_factory=session_factory,
         tg_service=mock_tg_service,
         plugin_host=mock_plugin_host,
@@ -404,7 +401,7 @@ async def test_downloader_throttles_broadcast(test_setup, mock_tg_service, mock_
 
     mock_tg_service.download = AsyncMock(side_effect=mock_download_many_progress)
 
-    engine = SyncEngine(
+    SyncEngine(
         session_factory=session_factory,
         tg_service=mock_tg_service,
         plugin_host=mock_plugin_host,
@@ -448,7 +445,6 @@ async def test_downloader_floodwait_not_counted(test_setup, mock_tg_service, moc
 
     setup = test_setup
     session_factory = setup["session_factory"]
-    media_item = setup["media_item"]
 
     call_count = 0
 
@@ -479,7 +475,7 @@ async def test_downloader_floodwait_not_counted(test_setup, mock_tg_service, moc
             with tempfile.NamedTemporaryFile(delete=False) as tmp:
                 temp_file = tmp.name
             await mock_tg_service.download(item.tg_msg_id, temp_file, on_progress=None)
-        except FloodWaitError as e:
+        except FloodWaitError:
             # Do NOT increment attempt
             # Just sleep
             await asyncio.sleep(0.01)  # Simulate wait (reduced for test)

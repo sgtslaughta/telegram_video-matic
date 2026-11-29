@@ -41,7 +41,9 @@ def test_confirm_with_nothing_pending(test_app, tmp_path):  # noqa: F811
         assert r.status_code == 200 and r.json()["pruned"] == 0
 
 
-def test_stream_supports_range(test_app, tmp_path):  # noqa: F811
+def test_stream_supports_range(test_app, tmp_path, monkeypatch):  # noqa: F811
+    # Background retention prunes by host disk %; a full dev disk would delete f.
+    monkeypatch.setattr("app.sync.retention.disk", lambda _root: (0, 0))
     import asyncio
     from datetime import datetime, timezone
     from app.db.models import Channel, MediaItem
@@ -56,7 +58,8 @@ def test_stream_supports_range(test_app, tmp_path):  # noqa: F811
                 await s.commit()
         asyncio.run(seed())
         r = c.get("/api/media/1/stream", headers={"Range": "bytes=2-5"})
-        assert r.status_code == 206 and r.content == b"2345"
+        assert r.status_code == 206, r.text
+        assert r.content == b"2345"
         assert r.headers["x-content-type-options"] == "nosniff"
         assert c.get("/api/media/2/stream").status_code == 404
 

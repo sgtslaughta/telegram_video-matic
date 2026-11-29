@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sess
 from sqlalchemy.pool import StaticPool
 from app.db.models import Base, MediaStatus
 from app.db.repositories import (
-    accounts, channels, topics, subscriptions, media, downloads, settings, events, tags
+    accounts, channels, topics, subscriptions, media, downloads, events, tags
 )
 from app.crypto import encrypt, decrypt
 
@@ -192,7 +192,7 @@ async def test_claim_pending_only_enabled_subscriptions(session):
         None, None, None, datetime.now(timezone.utc), None, None,
     )
 
-    m2 = await media.upsert_from_tg(
+    await media.upsert_from_tg(
         session, channel.id, None, sub_disabled.id, 102, "V2", None,
         None, None, None, datetime.now(timezone.utc), None, None,
     )

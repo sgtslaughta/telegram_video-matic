@@ -1,5 +1,4 @@
 import pytest
-import os
 from app.crypto import encrypt, decrypt, init_crypto
 
 

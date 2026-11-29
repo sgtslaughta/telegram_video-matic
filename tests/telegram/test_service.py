@@ -2,7 +2,7 @@ import pytest
 from unittest.mock import AsyncMock, MagicMock
 from app.telegram.service import TelegramService
 from app.db.models import Account, AccountStatus
-from app.crypto import encrypt, decrypt
+from app.crypto import encrypt
 
 
 @pytest.fixture
@@ -182,7 +182,6 @@ async def test_start_login_phone(mock_client, mock_account_repo):
 @pytest.mark.asyncio
 async def test_submit_code_success(mock_client, mock_account_repo):
     """submit_code(code) → authorized → connected. Persist session."""
-    from telethon.errors import SessionPasswordNeededError
 
     account = Account(
         id=1,
@@ -415,7 +414,6 @@ async def test_list_channels(mock_client, mock_account_repo):
 @pytest.mark.asyncio
 async def test_list_topics_forum_channel(mock_account_repo):
     """list_topics(channel) → [TopicDTO] for forum channel."""
-    from telethon.tl.functions.messages import GetForumTopicsRequest
 
     account = Account(
         id=1,
@@ -925,7 +923,7 @@ async def test_iter_media_catches_flood_wait_sleeps_emits(mock_client, mock_acco
     )
     service.client = mock_client
 
-    from app.telegram.dtos import ChannelDTO, TopicDTO
+    from app.telegram.dtos import ChannelDTO
     channel_dto = ChannelDTO(
         tg_id=123456,
         title="Test Channel",

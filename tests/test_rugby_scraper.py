@@ -1,8 +1,6 @@
-import pytest
 from app.rugby.scraper import (
     parse_league_catalog,
     load_seed,
-    RugbyScrapeError,
 )
 
 

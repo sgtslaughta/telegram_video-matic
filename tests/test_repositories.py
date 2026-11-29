@@ -3,9 +3,9 @@ import pytest_asyncio
 from datetime import datetime, timezone
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.pool import StaticPool
-from app.db.models import Base, Account, Channel, Topic, Subscription, MediaItem, MediaStatus
+from app.db.models import Base, MediaStatus
 from app.db.repositories import (
-    accounts, channels, topics, subscriptions, media, downloads, settings, events, tags, plugins
+    accounts, channels, topics, subscriptions, media, downloads, settings, tags
 )
 
 
@@ -152,7 +152,7 @@ async def test_media_claim_pending_atomicity(session):
     sub = await subscriptions.create(session, channel.id, None, "/media", "{title}", True)
 
     # Create 3 pending media items
-    m1 = await media.upsert_from_tg(
+    await media.upsert_from_tg(
         session=session,
         channel_id=channel.id,
         topic_id=None,
@@ -168,7 +168,7 @@ async def test_media_claim_pending_atomicity(session):
         raw=None,
     )
 
-    m2 = await media.upsert_from_tg(
+    await media.upsert_from_tg(
         session=session,
         channel_id=channel.id,
         topic_id=None,

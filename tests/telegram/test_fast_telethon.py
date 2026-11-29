@@ -1,4 +1,3 @@
-import pytest
 from app.telegram.fast_telethon import download_file
 
 

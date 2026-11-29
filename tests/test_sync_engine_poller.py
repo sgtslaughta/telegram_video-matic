@@ -1,18 +1,16 @@
 """Test suite for SyncEngine.poller (Task 4)."""
 import pytest
 import pytest_asyncio
-import asyncio
 from datetime import datetime, timezone
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.db.models import (
-    Base, Channel, Topic, Subscription, MediaItem, MediaStatus,
-    SubMode, FilterMode, EventLevel
+    Base, Channel, Subscription, MediaItem, MediaStatus,
+    SubMode
 )
-from app.db.repositories import media, subscriptions, events
-from app.sync.engine import SyncEngine, classify
+from app.sync.engine import SyncEngine
 from app.telegram.dtos import MediaDTO
 
 

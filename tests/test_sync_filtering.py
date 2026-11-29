@@ -1,5 +1,4 @@
 """Test suite for subscription filter classifier (Task 3: Filtering)."""
-import pytest
 from datetime import timedelta
 from datetime import datetime, timezone
 from dataclasses import dataclass

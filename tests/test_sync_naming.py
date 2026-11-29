@@ -3,7 +3,6 @@
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
-import pytest
 from app.sync.naming import choose_target_path, detect_season_episode, render_path
 
 
