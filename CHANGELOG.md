@@ -1,6 +1,32 @@
 # CHANGELOG
 
 
+## v1.11.3 (2026-11-29)
+
+### Bug Fixes
+
+- **rugby**: Match on caption when file name is junk
+  ([`c5f91f0`](https://github.com/sgtslaughta/telegram_video-matic/commit/c5f91f021461d62ab6b561441d1b1ceff7b24dd9))
+
+Matcher used `file_name or caption`, so a non-empty stream-rip file name
+  (SuperSport_Grandstand_...mp4) hid a good caption ("Australia vs Ireland") and the item never
+  matched. Score file name and caption separately, keep the best; API lookups try both.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+### Testing
+
+- Clear ruff errors in tests and fix disk-dependent stream test
+  ([`469eb92`](https://github.com/sgtslaughta/telegram_video-matic/commit/469eb920b604920a1620c5bcd47469e7375194fe))
+
+- Remove shadowed duplicate test_sub_list_empty/test_sub_create_and_list (never collected; one had
+  an empty body) - Drop unused imports/variables, split one-line statements - noqa F811 on pytest
+  fixture args in test_rescan_preview - test_stream_supports_range: stub retention.disk so
+  background cleanup doesn't prune the fixture file on hosts over 80% disk usage
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+
 ## v1.11.2 (2026-10-31)
 
 ### Bug Fixes
