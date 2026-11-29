@@ -1,9 +1,8 @@
 """TDD: Test health, auth, and telegram routers."""
 import pytest
-import os
 from unittest.mock import MagicMock, AsyncMock
 from fastapi import Request
-from app.api.auth import COOKIE_NAME, sign_session, verify_session
+from app.api.auth import COOKIE_NAME, sign_session
 from app.api.routers import health, auth, telegram
 from app.db.models import Account, AccountStatus
 from app.api.schemas import LoginRequest, TelegramPhoneRequest, TelegramCodeRequest, TelegramPasswordRequest
@@ -380,55 +379,6 @@ async def test_channels_list_topics_from_db():
 @pytest.mark.asyncio
 async def test_sub_list_empty():
     """Test 13: GET /api/subscriptions on empty DB returns empty list."""
-    from fastapi import FastAPI
-    from fastapi.testclient import TestClient
-    from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
-    from sqlalchemy.pool import StaticPool
-    from app.db.models import Base
-    from app.api.routers import subscriptions
-
-    engine = create_async_engine(
-        "sqlite+aiosqlite:///:memory:",
-        poolclass=StaticPool,
-    )
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-
-    SessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
-
-    app = FastAPI()
-    app.include_router(subscriptions.router)
-
-    async def mock_get_db():
-        async with SessionLocal() as session:
-            yield session
-
-    app.dependency_overrides[subscriptions.get_db] = mock_get_db
-
-    client = TestClient(app)
-    response = client.get("/api/subscriptions")
-
-    assert response.status_code == 200
-    assert response.json() == []
-
-    await engine.dispose()
-
-
-@pytest.mark.asyncio
-async def test_sub_create_and_list():
-    """Test 14: POST /api/subscriptions creates, GET lists it."""
-    from fastapi import FastAPI
-    from fastapi.testclient import TestClient
-
-
-# ============================================================================
-# TASK 8: Subscriptions Router Tests
-# ============================================================================
-
-
-@pytest.mark.asyncio
-async def test_sub_list_empty():
-    """Test 13: GET /api/subscriptions on empty DB returns empty list."""
     from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
     from sqlalchemy.pool import StaticPool
     from app.db.models import Base
@@ -562,7 +512,6 @@ async def test_sub_get_single():
     """Test 17: GET /api/subscriptions/{id} returns single subscription."""
     from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
     from sqlalchemy.pool import StaticPool
-    from fastapi import HTTPException
     from app.db.models import Base, Channel
     from app.db.repositories import subscriptions as sub_repo
     from app.api.routers.subscriptions import get_subscription
@@ -723,7 +672,6 @@ async def test_downloads_list_active():
     from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
     from sqlalchemy.pool import StaticPool
     from app.db.models import Base, DownloadJob, JobStatus, Channel, MediaItem
-    from app.api.schemas import DownloadJobRead
 
     engine = create_async_engine("sqlite+aiosqlite:///:memory:", poolclass=StaticPool)
     async with engine.begin() as conn:
@@ -838,7 +786,7 @@ async def test_events_list_paginated():
     """Test: GET /api/events returns paginated events."""
     from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
     from sqlalchemy.pool import StaticPool
-    from app.db.models import Base, Event
+    from app.db.models import Base
     from app.db.repositories.events import list, add
 
     engine = create_async_engine("sqlite+aiosqlite:///:memory:", poolclass=StaticPool)
@@ -878,7 +826,6 @@ async def test_plugins_list():
     from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
     from sqlalchemy.pool import StaticPool
     from app.db.models import Base, Plugin
-    from app.db.repositories.plugins import list
 
     engine = create_async_engine("sqlite+aiosqlite:///:memory:", poolclass=StaticPool)
     async with engine.begin() as conn:

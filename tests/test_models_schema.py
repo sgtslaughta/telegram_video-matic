@@ -1,5 +1,3 @@
-import pytest
-from datetime import datetime
 from app.db.models import (
     TimestampMixin, Setting, Account, Channel, Topic, Subscription, MediaItem,
     DownloadJob, Tag, MediaTag, Plugin, Event,

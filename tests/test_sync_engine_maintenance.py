@@ -1,18 +1,16 @@
 """Test suite for SyncEngine.maintenance (Task 6: Drift & Pruning)."""
 import pytest
 import pytest_asyncio
-import asyncio
 from datetime import datetime, timezone, timedelta
-from pathlib import Path
 from unittest.mock import AsyncMock, patch, MagicMock
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.db.models import (
-    Base, Channel, Topic, Subscription, MediaItem, MediaStatus,
-    SubMode, FilterMode, EventLevel
+    Base, Channel, Subscription, MediaItem, MediaStatus,
+    SubMode, FilterMode
 )
-from app.db.repositories import media, subscriptions, events
+from app.db.repositories import media, events
 from app.sync.engine import SyncEngine
 from app.telegram.dtos import MediaDTO
 

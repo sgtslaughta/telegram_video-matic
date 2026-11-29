@@ -80,6 +80,12 @@ def _event_datetime(ev):
         return _parse_date(date)
 
 
+def _titles(item) -> list[str]:
+    """File name and caption, each scored on its own: a junk stream-rip file
+    name ("SuperSport_Grandstand_...mp4") must not hide a good caption."""
+    return list(dict.fromkeys(t for t in (item.file_name, item.caption) if t)) or [""]
+
+
 class RugbyService:
     def __init__(self, ctx, api=None):
         self.ctx = ctx
@@ -369,7 +375,7 @@ class RugbyService:
         before giving up: a targeted round lookup, a date-window sweep of every
         tracked league, then a team-name search. Read-only apart from fixtures.
         """
-        text = item.file_name or item.caption or ""
+        texts = _titles(item)
         sub_id = getattr(item, "subscription_id", None)
         async with self.ctx.session() as s:
             hints = set(await self._leagues_for_sub(s, sub_id)) if sub_id else set()
@@ -377,17 +383,20 @@ class RugbyService:
             prior = await resolve.topic_prior(s, getattr(item, "topic_id", None))
             fixtures = await self._all_fixtures(s)
 
-        def _match(fx):
-            return matcher.match(text, item.date_posted, fx, context=context,
-                                 hint_leagues=hints,
-                                 prior_league=prior)
+        def _match(fx):  # best of file name vs caption, scored separately
+            return max((matcher.match(t, item.date_posted, fx, context=context,
+                                      hint_leagues=hints, prior_league=prior)
+                        for t in texts), key=lambda r: r[1])
 
         best, conf, status = _match(fixtures)
         fetched = False
-        when = matcher.title_date(text, item.date_posted) or item.date_posted
-        lookups = (lambda: self._ondemand_fetch(text, item.date_posted, context),
-                   lambda: self.resolver.sweep(when),
-                   lambda: self.resolver.search(text))
+        when = next(filter(None, (matcher.title_date(t, item.date_posted)
+                                  for t in texts)), item.date_posted)
+        lookups = (
+            *(lambda t=t: self._ondemand_fetch(t, item.date_posted, context)
+              for t in texts),
+            lambda: self.resolver.sweep(when),
+            *(lambda t=t: self.resolver.search(t) for t in texts))
         for lookup in lookups:
             if status == "auto":
                 break
@@ -520,9 +529,9 @@ class RugbyService:
         if m and m.fixture_id and m.fixture_id in by_id:
             fx, status = by_id[m.fixture_id], m.status
         else:
-            text = item.file_name or item.caption or ""
-            fx, _conf, status = matcher.match(text, item.date_posted, fixtures,
-                                              context=context)
+            fx, _conf, status = max(
+                (matcher.match(t, item.date_posted, fixtures, context=context)
+                 for t in _titles(item)), key=lambda r: r[1])
             if status == "none" or not fx:
                 return None
         return self._fixture_entry(fx, leagues, teams, status)

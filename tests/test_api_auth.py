@@ -1,7 +1,5 @@
 """TDD: Test app-password auth and cookie signing."""
-import pytest
-import os
-from app.api.auth import sign_session, verify_session, check_app_password, COOKIE_NAME
+from app.api.auth import sign_session, verify_session, check_app_password
 
 
 def test_sign_and_verify_session(monkeypatch):

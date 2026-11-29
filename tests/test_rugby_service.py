@@ -179,7 +179,7 @@ async def test_match_item_and_naming_tokens(ctx, factory):
         await s.flush()
         s.add(rm.RugbySubscription(subscription_id=sub.id, league_id=4414))
         await s.commit()
-        sub_id, item_id = sub.id, item.id
+        _sub_id, item_id = sub.id, item.id
 
     svc = RugbyService(ctx, api=FakeApi())
     async with factory() as s:

@@ -3,7 +3,6 @@ import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.pool import StaticPool
-from app.db.engine import init_engine, get_session
 from app.db.models import Base, Account
 
 

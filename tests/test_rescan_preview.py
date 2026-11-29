@@ -49,7 +49,7 @@ def _seed(app):
     return asyncio.run(go())
 
 
-def test_rescan_upserts_missing_only(test_app):
+def test_rescan_upserts_missing_only(test_app):  # noqa: F811 (pytest fixture)
     with TestClient(test_app) as c:
         _, sub_id = _seed(test_app)
         tg = _tg([_dto(1, "keep_old.mp4"), _dto(2, "keep_new.mp4"), _dto(3, "other.mp4")])
@@ -62,7 +62,7 @@ def test_rescan_upserts_missing_only(test_app):
         assert c.post("/api/subscriptions/999/rescan", json={"days": 1}).status_code == 404
 
 
-def test_preview_filter_no_writes(test_app):
+def test_preview_filter_no_writes(test_app):  # noqa: F811 (pytest fixture)
     with TestClient(test_app) as c:
         ch_id, _ = _seed(test_app)
         tg = _tg([_dto(5, "keep.mp4"), _dto(6, "nope.mp4"), _dto(7, "keep_big.mp4", 900 * 1024 * 1024)])

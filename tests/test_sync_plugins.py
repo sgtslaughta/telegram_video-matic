@@ -7,7 +7,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.db.models import Base, EventLevel
 from app.db.repositories import events, plugins as plugins_repo
-from app.sync.plugins import TVMPlugin, PluginBase, PluginContext, PluginHost
+from app.sync.plugins import PluginBase, PluginContext, PluginHost
 
 
 @pytest_asyncio.fixture

@@ -1,7 +1,6 @@
 """Telegram rate-limits GetFile with short flood waits. A download must ride
 them out (not fail after Telethon's 6 retries), and every connection must
 back off together so the account stays under the limit."""
-import asyncio
 import time
 
 import pytest

@@ -1,6 +1,4 @@
 """TDD tests for app/api/schemas.py"""
-import re
-import pytest
 from datetime import datetime, timezone
 from app.api.schemas import (
     TelegramStatusRead,
