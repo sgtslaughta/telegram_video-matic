@@ -7,6 +7,7 @@ import SubscriptionsList from '@/pages/SubscriptionsList'
 import SubscriptionEditor from '@/pages/SubscriptionEditor'
 import Browse from '@/pages/Browse'
 import Downloads from '@/pages/Downloads'
+import Schedule from '@/pages/Schedule'
 import MediaDetail from '@/pages/MediaDetail'
 import Activity from '@/pages/Activity'
 import Settings from '@/pages/Settings'
@@ -23,6 +24,7 @@ export default function Router() {
         <Route path="/subscriptions/:id" element={<SubscriptionEditor />} />
         <Route path="/browse" element={<Browse />} />
         <Route path="/downloads" element={<Downloads />} />
+        <Route path="/schedule" element={<Schedule />} />
         <Route path="/media/:id" element={<MediaDetail />} />
         <Route path="/activity" element={<Activity />} />
         <Route path="/storage" element={<Storage />} />

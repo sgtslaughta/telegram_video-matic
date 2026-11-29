@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import Logo from '@/components/Logo'
 import { useTheme } from '@/hooks/useTheme'
 import { useActiveDownloads, useQueuedDownloads } from '@/hooks/useDownloads'
+import { usePlugins } from '@/hooks/usePlugins'
 import * as api from '@/lib/api'
 import { NAV, isActive } from './nav'
 
@@ -21,6 +22,8 @@ export default function Sidebar({
   const { data: active } = useActiveDownloads()
   const { data: queued } = useQueuedDownloads()
   const dlCount = (active?.length ?? 0) + (queued?.length ?? 0)
+  const { data: plugins } = usePlugins()
+  const nav = NAV.filter((n) => !n.plugin || plugins?.some((p) => p.name === n.plugin && p.enabled))
 
   const logout = async () => {
     await api.auth.logout().catch(() => {})
@@ -47,7 +50,7 @@ export default function Sidebar({
       </button>
 
       <ul className="flex-1 space-y-px px-2">
-        {NAV.map(({ label, href, icon: Icon }) => {
+        {nav.map(({ label, href, icon: Icon }) => {
           const on = isActive(pathname, href)
           return (
             <li key={href}>
