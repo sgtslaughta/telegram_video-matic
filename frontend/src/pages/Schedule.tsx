@@ -64,7 +64,8 @@ export default function Schedule() {
     else setSearching(toWantedGame(g))
   }
 
-  const empty = isFetched && games.length === 0 && !q && !leagues.length && status === 'all'
+  // Off-season months are empty too, so never hide the calendar (its toolbar is the way out).
+  const empty = isFetched && games.length === 0
 
   return (
     <Page wide>
@@ -101,12 +102,13 @@ export default function Schedule() {
         )}
       </div>
 
-      {empty ? (
-        <div className="rounded-lg border border-border bg-card p-8 text-center text-[13px] text-muted-foreground">
-          No rugby games yet. <Link to="/subscriptions" className="text-brand hover:underline">Link a league to a subscription</Link>.
-        </div>
-      ) : null}
-      <div className={cn('tvm-schedule', empty && 'hidden')}>
+      {empty && (
+        <p className="mb-3 text-[13px] text-muted-foreground">
+          No games in this range. Missing a league?{' '}
+          <Link to="/subscriptions" className="text-brand hover:underline">Link it to a subscription</Link>.
+        </p>
+      )}
+      <div className="tvm-schedule">
         <FullCalendar
           plugins={[themePlugin, dayGridPlugin, listPlugin]}
           initialView={window.matchMedia(NARROW).matches ? 'listMonth' : 'dayGridMonth'}

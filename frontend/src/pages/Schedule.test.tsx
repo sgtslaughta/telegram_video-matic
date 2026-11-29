@@ -89,9 +89,11 @@ describe('Schedule', () => {
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
 
-  it('shows an empty state with no games', async () => {
+  it('empty month keeps the calendar navigable', async () => {
     rows = []
     renderPage()
-    expect(await screen.findByText(/No rugby games yet/)).toBeInTheDocument()
+    expect(await screen.findByText(/No games in this range/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /subscription/i })).toHaveAttribute('href', '/subscriptions')
+    expect(screen.getByRole('button', { name: /next/i })).toBeVisible()
   })
 })

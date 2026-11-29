@@ -1,6 +1,8 @@
 import {
   LayoutGrid, Rss, Compass, ArrowDownToLine, CalendarDays, History, HardDrive, Settings, type LucideIcon,
 } from 'lucide-react'
+import { useMemo } from 'react'
+import { usePlugins } from '@/hooks/usePlugins'
 
 export interface NavItem {
   label: string
@@ -20,6 +22,15 @@ export const NAV: NavItem[] = [
   { label: 'Storage', href: '/storage', icon: HardDrive, keys: 't' },
   { label: 'Settings', href: '/settings', icon: Settings, keys: ',' },
 ]
+
+/** NAV minus items whose plugin is off (or still loading). Use everywhere NAV is shown or bound. */
+export function useVisibleNav(): NavItem[] {
+  const { data: plugins } = usePlugins()
+  return useMemo(
+    () => NAV.filter((n) => !n.plugin || !!plugins?.some((p) => p.name === n.plugin && p.enabled)),
+    [plugins],
+  )
+}
 
 export const isActive = (pathname: string, href: string) =>
   href === '/' ? pathname === '/' : pathname.startsWith(href)
