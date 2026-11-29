@@ -245,6 +245,17 @@ async def wanted_list(request: Request):
     return await wanted_svc.list_wanted()
 
 
+@router.get("/schedule")
+async def schedule(request: Request, start: str, end: str):
+    """Fixtures of subscribed leagues in [start, end) with library status."""
+    from app.rugby.schedule import build_schedule, parse_range
+    try:
+        s, e = parse_range(start, end)
+    except ValueError as ex:
+        raise HTTPException(status_code=400, detail=str(ex)) from ex
+    return await build_schedule(_service(request).ctx.session, s, e)
+
+
 @router.post("/wanted/{fixture_id}/search")
 async def wanted_search(fixture_id: int, request: Request, subscription_id: int | None = None):
     """Search Telegram for videos of a fixture."""

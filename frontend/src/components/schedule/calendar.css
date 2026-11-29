@@ -1,0 +1,31 @@
+/* FullCalendar "forma" theme, palette mapped to the app's tokens. The tokens
+   already switch under .dark, so the calendar follows the app theme. */
+.tvm-schedule {
+  --fc-forma-primary: hsl(var(--brand));
+  --fc-forma-primary-over: hsl(var(--brand) / 0.9);
+  --fc-forma-primary-down: hsl(var(--brand) / 0.8);
+  --fc-forma-primary-foreground: hsl(var(--primary-foreground));
+
+  --fc-forma-event: hsl(var(--accent));
+  --fc-forma-event-contrast: hsl(var(--foreground));
+  --fc-forma-background-event: hsl(var(--brand));
+  --fc-forma-highlight: hsl(var(--brand) / 0.12);
+
+  --fc-forma-background: hsl(var(--card));
+  --fc-forma-faint: hsl(var(--muted) / 0.4);
+  --fc-forma-muted: hsl(var(--muted) / 0.7);
+  --fc-forma-strong: hsl(var(--muted));
+  --fc-forma-stronger: hsl(var(--accent));
+  --fc-forma-strongest: hsl(var(--border));
+
+  --fc-forma-foreground: hsl(var(--foreground));
+  --fc-forma-faint-foreground: hsl(var(--muted-foreground) / 0.7);
+  --fc-forma-muted-foreground: hsl(var(--muted-foreground));
+
+  --fc-forma-border: hsl(var(--border));
+  --fc-forma-muted-border: hsl(var(--border) / 0.6);
+  --fc-forma-strong-border: hsl(var(--muted-foreground) / 0.5);
+
+  font-size: 13px;
+}
+.tvm-schedule .display-none { display: none; }

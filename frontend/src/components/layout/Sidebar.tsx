@@ -5,7 +5,7 @@ import Logo from '@/components/Logo'
 import { useTheme } from '@/hooks/useTheme'
 import { useActiveDownloads, useQueuedDownloads } from '@/hooks/useDownloads'
 import * as api from '@/lib/api'
-import { NAV, isActive } from './nav'
+import { isActive, useVisibleNav } from './nav'
 
 export default function Sidebar({
   connected,
@@ -21,6 +21,7 @@ export default function Sidebar({
   const { data: active } = useActiveDownloads()
   const { data: queued } = useQueuedDownloads()
   const dlCount = (active?.length ?? 0) + (queued?.length ?? 0)
+  const nav = useVisibleNav()
 
   const logout = async () => {
     await api.auth.logout().catch(() => {})
@@ -47,7 +48,7 @@ export default function Sidebar({
       </button>
 
       <ul className="flex-1 space-y-px px-2">
-        {NAV.map(({ label, href, icon: Icon }) => {
+        {nav.map(({ label, href, icon: Icon }) => {
           const on = isActive(pathname, href)
           return (
             <li key={href}>
@@ -103,9 +104,10 @@ export default function Sidebar({
 
 export function MobileNav() {
   const { pathname } = useLocation()
+  const nav = useVisibleNav()
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-card md:hidden">
-      {NAV.slice(0, 5).map(({ label, href, icon: Icon }) => {
+      {nav.slice(0, 5).map(({ label, href, icon: Icon }) => {
         const on = isActive(pathname, href)
         return (
           <Link

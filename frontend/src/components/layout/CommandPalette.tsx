@@ -5,13 +5,14 @@ import { Moon, Rss } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useTheme } from '@/hooks/useTheme'
 import { useSubscriptions } from '@/hooks/useSubscriptions'
-import { NAV } from './nav'
+import { useVisibleNav } from './nav'
 
 const item =
   'flex h-9 cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-[13px] text-muted-foreground aria-selected:bg-accent aria-selected:text-foreground'
 const group = '[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:text-muted-foreground'
 
 export default function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const nav = useVisibleNav()
   const navigate = useNavigate()
   const { toggleTheme } = useTheme()
   const { data: subs } = useSubscriptions()
@@ -47,7 +48,7 @@ export default function CommandPalette({ open, onOpenChange }: { open: boolean; 
               Nothing matches. Try a page name or a subscription.
             </Command.Empty>
             <Command.Group heading="Pages" className={group}>
-              {NAV.map(({ label, href, icon: Icon, keys }) => (
+              {nav.map(({ label, href, icon: Icon, keys }) => (
                 <Command.Item key={href} value={label} onSelect={() => go(href)} className={item}>
                   <Icon className="h-4 w-4" strokeWidth={1.75} />
                   <span className="flex-1">{label}</span>

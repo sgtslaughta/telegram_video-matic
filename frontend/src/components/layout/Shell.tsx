@@ -3,7 +3,7 @@ import { Outlet, useNavigate } from 'react-router-dom'
 import Sidebar, { MobileNav } from './Sidebar'
 import CommandPalette from './CommandPalette'
 import WelcomeSplash from './WelcomeSplash'
-import { NAV } from './nav'
+import { useVisibleNav } from './nav'
 import TelegramLoginDialog from '@/components/telegram/TelegramLoginDialog'
 import { useTgStatus } from '@/hooks/useTgStatus'
 import { useHealth } from '@/hooks/useHealth'
@@ -14,6 +14,7 @@ import { toast } from 'sonner'
 function useGoShortcuts() {
   const navigate = useNavigate()
   const pending = useRef(0)
+  const nav = useVisibleNav()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
@@ -23,14 +24,14 @@ function useGoShortcuts() {
         return
       }
       if (Date.now() - pending.current < 1000) {
-        const hit = NAV.find((n) => n.keys === e.key)
+        const hit = nav.find((n) => n.keys === e.key)
         if (hit) navigate(hit.href)
         pending.current = 0
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [navigate])
+  }, [navigate, nav])
 }
 
 function Banner() {
