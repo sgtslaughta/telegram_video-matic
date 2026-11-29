@@ -136,6 +136,22 @@ async def test_sweep_fetches_new_season_opening_round(ctx, factory):
 
 
 @pytest.mark.asyncio
+async def test_junk_file_name_falls_back_to_caption(ctx, factory):
+    """A stream-rip file name must not hide a good caption (media 497)."""
+    item = await _seed_topic(factory, history=0)
+    async with factory() as s:
+        s.add(rm.RugbyFixture(id=2, league_id=4414, season="2026", round="7",
+                              date=datetime(2026, 11, 27, 20, tzinfo=UTC),
+                              home_name="Ireland Rugby", away_name="Australia Rugby"))
+        await s.commit()
+    item.file_name = "SuperSport_Grandstand_Watch_DaddyLiveHD_Live_Sports_Streaming_Free.mp4"
+    item.caption = "Australia vs Ireland"
+    item.date_posted = datetime(2026, 11, 27, 22, tzinfo=UTC)
+    best, _conf, status, _f = await RugbyService(ctx, api=NoApi()).resolve_item(item)
+    assert (best["id"], status) == (2, "auto")
+
+
+@pytest.mark.asyncio
 async def test_import_then_dry_run_reconcile_moves_nothing(ctx, factory, tmp_path):
     folder = tmp_path / "Summer Internationals"
     folder.mkdir()
